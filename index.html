@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Trend Analysis – Dec 2026</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--fg:#14213d;--muted:#5f6b7a;--line:#e1e5eb;--hdr:#0b2a5b;--c0:#2f6fde;--c1:#f08a3c;--ok:#1a7f37;--bad:#c62828;--hi:#eef3fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+h1{margin:0;font-size:24px;color:var(--hdr)}
+h2{margin:0 0 6px;font-size:16px;color:var(--hdr)}
+.muted{color:var(--muted);font-size:12.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 16px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;font:inherit;color:var(--muted);cursor:pointer}
+.tab.on{color:var(--hdr);border-bottom-color:var(--hdr);font-weight:600}
+.tab:focus-visible{outline:2px solid var(--hdr)}
+section[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .big{display:block;font-size:26px;font-weight:700;color:var(--hdr);margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.chg{display:block;font-size:12px;color:var(--muted)}
+.up{color:var(--ok);font-weight:600}.down{color:var(--bad);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;min-width:0}
+.grid .card{margin-bottom:0}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-size:11px;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:6px;padding:5px 8px;font-size:12px;white-space:nowrap;display:none;z-index:3}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+thead th{background:var(--hdr);color:#fff;font-weight:600;padding:8px;text-align:right;white-space:nowrap;position:sticky;top:0}
+td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+td.hi{background:var(--hi)}
+tr.total td{font-weight:700;background:#dce6f1}
+.new{font-size:10px;background:#e8f0fe;color:#1a4fb5;border-radius:8px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+.foot{margin-top:18px}
+@media print{.tabs{display:none}section[hidden]{display:block!important}section{break-before:page}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Sales Trend Analysis</h1>
+<p class="muted">1–21 Dec 2026, compared with 1–21 Dec 2025 (last year) and 1–21 Nov 2026 (last month). Sale value is before tax; void invoices left out.</p>
+<div class="tabs" role="tablist">
+<button class="tab on" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="daily">Daily comparison</button>
+<button class="tab" data-tab="yoy">Year on year</button>
+<button class="tab" data-tab="segments">Segments</button>
+<button class="tab" data-tab="retention">Retention</button>
+<button class="tab" data-tab="cle">CLE wise</button>
+<button class="tab" data-tab="leads">Leads</button>
+</div>
+
+<section id="dashboard">
+<div class="tiles" id="kpi1"></div>
+<div class="tiles" id="kpi2"></div>
+<div class="grid">
+<div class="card"><h2>Unique customers by month</h2><p class="muted">Dec-26 is 1–21 Dec.</p><div class="chart" id="ch-mcust"></div></div>
+<div class="card"><h2>Sale value by month (₹ lakh)</h2><p class="muted">Dec-26 is 1–21 Dec.</p><div class="chart" id="ch-mval"></div></div>
+<div class="card"><h2>Sale value by segment, 1–21 Dec (₹ lakh)</h2><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>Dec-26</span><span><i class="sw" style="background:var(--c1)"></i>Dec-25</span></div><div class="chart" id="ch-seg"></div></div>
+<div class="card"><h2>Customer base by last bill, as on 21 Dec 2026</h2><p class="muted">All accounts billed since Aug-25.</p><div class="chart" id="ch-ret"></div></div>
+</div>
+</section>
+
+<section id="daily" hidden>
+<div class="card"><h2>Daily sale value: Dec-26 vs Dec-25 (₹ lakh)</h2><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>Dec-26</span><span><i class="sw" style="background:var(--c1)"></i>Dec-25</span></div><div class="chart" id="ch-daily"></div></div>
+<div class="card"><h2>Daily billing</h2><div class="tw"><table id="t-daily"></table></div><p class="muted">A customer billed on several days counts once in the month total on the Dashboard.</p></div>
+</section>
+
+<section id="yoy" hidden>
+<div class="card"><h2>Sale value, same month last year (₹ lakh)</h2><p class="muted">Dec compares 1–21 Dec in both years.</p><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>2026</span><span><i class="sw" style="background:var(--c1)"></i>2025</span></div><div class="chart" id="ch-yoy"></div></div>
+<div class="card"><h2>Year-on-year growth</h2><div class="tw"><table id="t-yoy"></table></div></div>
+</section>
+
+<section id="segments" hidden>
+<div class="card"><h2>Segment wise sales, 1–21 Dec</h2><div class="tw"><table id="t-seg"></table></div></div>
+<div class="card"><h2>Customers by segment, 1–21 Dec</h2><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>Dec-26</span><span><i class="sw" style="background:var(--c1)"></i>Dec-25</span></div><div class="chart" id="ch-segc"></div></div>
+</section>
+
+<section id="retention" hidden>
+<p class="muted">Slabs by days since the account's last bill, counting all accounts billed since Aug-25.</p>
+<div class="tiles" id="kpi-ret"></div>
+<div class="card"><h2>Who came back in December? Slab on 21 Nov → billed 1–21 Dec</h2><div class="tw"><table id="t-react"></table></div></div>
+<div class="card"><h2>Slabs by account owner, as on 21 Dec 2026</h2><div class="tw"><table id="t-retown"></table></div></div>
+</section>
+
+<section id="cle" hidden>
+<div class="card"><h2>CLE wise target vs achievement, 1–21 Dec 2026</h2>
+<p class="muted">Targets from the December target sheet. Till-date target = per-day target × 18 working days to 21 Dec (27 in December, Sundays off). Achievement is by account owner in CRM; Sales Coordinator, Retail Outlet and Concretia Infra are not account owners in CRM, so they show no achievement here.</p>
+<div class="tw"><table id="t-cle"></table></div></div>
+<div class="grid">
+<div class="card"><h2>Unique accounts invoiced vs target</h2><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>Invoiced</span><span><i class="sw" style="background:var(--c1)"></i>Target</span></div><div class="chart" id="ch-cle"></div></div>
+<div class="card"><h2>Sale value till date vs target (₹ lakh)</h2><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>Achieved</span><span><i class="sw" style="background:var(--c1)"></i>Till date target</span></div><div class="chart" id="ch-clev"></div></div>
+</div>
+</section>
+
+<section id="leads" hidden>
+<p class="muted">Leads = calls in the CRM call log not linked to any account. Scheduled, overdue and cancelled calls left out.</p>
+<div class="tiles" id="kpi-leads"></div>
+<div class="grid">
+<div class="card"><h2>Leads called vs number of calls, by month</h2><div class="legend"><span><i class="sw" style="background:var(--c0)"></i>Leads called</span><span><i class="sw" style="background:var(--c1)"></i>Calls made</span></div><div class="chart" id="ch-leadsm"></div></div>
+<div class="card"><h2>How many times each lead was called, 1–21 Dec</h2><div class="chart" id="ch-leadsf"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Leads by caller, 1–21 Dec</h2><p class="muted">A lead called by two people counts once for each, so the total can exceed the leads count above.</p><div class="tw"><table id="t-leads"></table></div></div>
+</section>
+
+<p class="muted foot">Data: CRM Invoices export (6 Aug 2025 – 21 Dec 2026), Accounts, Sites and Calls exports (calls Jan – 22 Dec 2026). Owner and segment from the Accounts file. Generated 25 Dec 2026.</p>
+</div>
+
+<script>
+const DATA = {"kpi": [{"metric": "customers", "dec26": 187.0, "dec25": 187.0, "nov26": 179.0}, {"metric": "sites", "dec26": 225.0, "dec25": 211.0, "nov26": 205.0}, {"metric": "invoices", "dec26": 898.0, "dec25": 981.0, "nov26": 676.0}, {"metric": "sale_value", "dec26": 14719262.0, "dec25": 18140589.0, "nov26": 11241475.0}, {"metric": "assigned_accounts", "dec26": 6737.0, "dec25": null, "nov26": 6737.0}, {"metric": "accounts_called", "dec26": 2463.0, "dec25": null, "nov26": 2969.0}, {"metric": "pct_called", "dec26": 36.6, "dec25": null, "nov26": 44.1}, {"metric": "calls_to_accounts", "dec26": 5661.0, "dec25": null, "nov26": 6263.0}, {"metric": "connected_accounts", "dec26": 1455.0, "dec25": null, "nov26": 1629.0}, {"metric": "calls_per_called_account", "dec26": 2.3, "dec25": null, "nov26": 2.1}], "daily": [{"day": 1, "dec26_customers": 24, "dec26_sites": 24, "dec26_invoices": 46, "dec26_value": 688385, "dec25_customers": 9, "dec25_sites": 10, "dec25_invoices": 35, "dec25_value": 742190, "nov26_customers": 13, "nov26_sites": 15, "nov26_invoices": 30, "nov26_value": 385856}, {"day": 2, "dec26_customers": 31, "dec26_sites": 34, "dec26_invoices": 49, "dec26_value": 699070, "dec25_customers": 19, "dec25_sites": 21, "dec25_invoices": 50, "dec25_value": 975008, "nov26_customers": 21, "nov26_sites": 22, "nov26_invoices": 54, "nov26_value": 968207}, {"day": 3, "dec26_customers": 28, "dec26_sites": 28, "dec26_invoices": 42, "dec26_value": 693315, "dec25_customers": 22, "dec25_sites": 22, "dec25_invoices": 32, "dec25_value": 482143, "nov26_customers": 24, "nov26_sites": 24, "nov26_invoices": 46, "nov26_value": 750123}, {"day": 4, "dec26_customers": 32, "dec26_sites": 33, "dec26_invoices": 46, "dec26_value": 713633, "dec25_customers": 23, "dec25_sites": 23, "dec25_invoices": 53, "dec25_value": 964569, "nov26_customers": 26, "nov26_sites": 28, "nov26_invoices": 47, "nov26_value": 947307}, {"day": 5, "dec26_customers": 22, "dec26_sites": 25, "dec26_invoices": 48, "dec26_value": 835997, "dec25_customers": 17, "dec25_sites": 18, "dec25_invoices": 43, "dec25_value": 708398, "nov26_customers": 22, "nov26_sites": 24, "nov26_invoices": 36, "nov26_value": 516156}, {"day": 6, "dec26_customers": 7, "dec26_sites": 7, "dec26_invoices": 7, "dec26_value": 133092, "dec25_customers": 18, "dec25_sites": 19, "dec25_invoices": 40, "dec25_value": 710126, "nov26_customers": 16, "nov26_sites": 17, "nov26_invoices": 29, "nov26_value": 415112}, {"day": 7, "dec26_customers": 22, "dec26_sites": 24, "dec26_invoices": 34, "dec26_value": 525782, "dec25_customers": 3, "dec25_sites": 3, "dec25_invoices": 11, "dec25_value": 214301, "nov26_customers": 5, "nov26_sites": 5, "nov26_invoices": 10, "nov26_value": 149769}, {"day": 8, "dec26_customers": 23, "dec26_sites": 27, "dec26_invoices": 45, "dec26_value": 695316, "dec25_customers": 17, "dec25_sites": 17, "dec25_invoices": 37, "dec25_value": 693056, "nov26_customers": 0, "nov26_sites": 0, "nov26_invoices": 0, "nov26_value": 0}, {"day": 9, "dec26_customers": 22, "dec26_sites": 23, "dec26_invoices": 46, "dec26_value": 663044, "dec25_customers": 24, "dec25_sites": 23, "dec25_invoices": 54, "dec25_value": 960345, "nov26_customers": 0, "nov26_sites": 0, "nov26_invoices": 0, "nov26_value": 0}, {"day": 10, "dec26_customers": 27, "dec26_sites": 28, "dec26_invoices": 44, "dec26_value": 675588, "dec25_customers": 23, "dec25_sites": 24, "dec25_invoices": 59, "dec25_value": 1003560, "nov26_customers": 5, "nov26_sites": 6, "nov26_invoices": 10, "nov26_value": 196214}, {"day": 11, "dec26_customers": 17, "dec26_sites": 19, "dec26_invoices": 46, "dec26_value": 790388, "dec25_customers": 25, "dec25_sites": 27, "dec25_invoices": 48, "dec25_value": 814790, "nov26_customers": 16, "nov26_sites": 16, "nov26_invoices": 33, "nov26_value": 664885}, {"day": 12, "dec26_customers": 26, "dec26_sites": 28, "dec26_invoices": 63, "dec26_value": 983674, "dec25_customers": 26, "dec25_sites": 27, "dec25_invoices": 49, "dec25_value": 959490, "nov26_customers": 24, "nov26_sites": 27, "nov26_invoices": 49, "nov26_value": 1039134}, {"day": 13, "dec26_customers": 8, "dec26_sites": 8, "dec26_invoices": 16, "dec26_value": 222732, "dec25_customers": 22, "dec25_sites": 21, "dec25_invoices": 73, "dec25_value": 1499210, "nov26_customers": 23, "nov26_sites": 24, "nov26_invoices": 35, "nov26_value": 497762}, {"day": 14, "dec26_customers": 18, "dec26_sites": 20, "dec26_invoices": 39, "dec26_value": 736693, "dec25_customers": 8, "dec25_sites": 9, "dec25_invoices": 25, "dec25_value": 545594, "nov26_customers": 23, "nov26_sites": 25, "nov26_invoices": 40, "nov26_value": 552777}, {"day": 15, "dec26_customers": 28, "dec26_sites": 31, "dec26_invoices": 55, "dec26_value": 962861, "dec25_customers": 22, "dec25_sites": 23, "dec25_invoices": 49, "dec25_value": 943643, "nov26_customers": 8, "nov26_sites": 8, "nov26_invoices": 12, "nov26_value": 166667}, {"day": 16, "dec26_customers": 21, "dec26_sites": 23, "dec26_invoices": 56, "dec26_value": 1021060, "dec25_customers": 21, "dec25_sites": 20, "dec25_invoices": 47, "dec25_value": 881895, "nov26_customers": 13, "nov26_sites": 13, "nov26_invoices": 23, "nov26_value": 407872}, {"day": 17, "dec26_customers": 23, "dec26_sites": 25, "dec26_invoices": 51, "dec26_value": 820433, "dec25_customers": 20, "dec25_sites": 21, "dec25_invoices": 53, "dec25_value": 961713, "nov26_customers": 27, "nov26_sites": 28, "nov26_invoices": 42, "nov26_value": 647519}, {"day": 18, "dec26_customers": 23, "dec26_sites": 25, "dec26_invoices": 55, "dec26_value": 896243, "dec25_customers": 24, "dec25_sites": 27, "dec25_invoices": 64, "dec25_value": 1157327, "nov26_customers": 25, "nov26_sites": 26, "nov26_invoices": 52, "nov26_value": 761860}, {"day": 19, "dec26_customers": 22, "dec26_sites": 26, "dec26_invoices": 59, "dec26_value": 990666, "dec25_customers": 21, "dec25_sites": 23, "dec25_invoices": 67, "dec25_value": 1175957, "nov26_customers": 19, "nov26_sites": 19, "nov26_invoices": 33, "nov26_value": 574172}, {"day": 20, "dec26_customers": 12, "dec26_sites": 12, "dec26_invoices": 18, "dec26_value": 289833, "dec25_customers": 20, "dec25_sites": 22, "dec25_invoices": 63, "dec25_value": 1113069, "nov26_customers": 17, "nov26_sites": 17, "nov26_invoices": 40, "nov26_value": 695966}, {"day": 21, "dec26_customers": 19, "dec26_sites": 20, "dec26_invoices": 33, "dec26_value": 681455, "dec25_customers": 7, "dec25_sites": 8, "dec25_invoices": 29, "dec25_value": 634204, "nov26_customers": 25, "nov26_sites": 25, "nov26_invoices": 55, "nov26_value": 904115}], "monthly": [{"month": "Sep-25", "customers": 197, "sale_value": 25315448, "partial": "no"}, {"month": "Oct-25", "customers": 166, "sale_value": 20648679, "partial": "no"}, {"month": "Nov-25", "customers": 177, "sale_value": 19886701, "partial": "no"}, {"month": "Dec-25", "customers": 226, "sale_value": 28412905, "partial": "no"}, {"month": "Jan-26", "customers": 190, "sale_value": 23865556, "partial": "no"}, {"month": "Feb-26", "customers": 178, "sale_value": 17349789, "partial": "no"}, {"month": "Mar-26", "customers": 205, "sale_value": 20524646, "partial": "no"}, {"month": "Apr-26", "customers": 213, "sale_value": 15045690, "partial": "no"}, {"month": "May-26", "customers": 189, "sale_value": 14719191, "partial": "no"}, {"month": "Jun-26", "customers": 165, "sale_value": 12688639, "partial": "no"}, {"month": "Jul-26", "customers": 204, "sale_value": 13076671, "partial": "no"}, {"month": "Aug-26", "customers": 210, "sale_value": 21968256, "partial": "no"}, {"month": "Sep-26", "customers": 219, "sale_value": 14923851, "partial": "no"}, {"month": "Oct-26", "customers": 234, "sale_value": 18059875, "partial": "no"}, {"month": "Nov-26", "customers": 223, "sale_value": 15945388, "partial": "no"}, {"month": "Dec-26", "customers": 187, "sale_value": 14719262, "partial": "yes"}], "yoy": [{"month": "Sep", "customers_2025": 197, "customers_2026": 219, "value_2025": 25315448, "value_2026": 14923851}, {"month": "Oct", "customers_2025": 166, "customers_2026": 234, "value_2025": 20648679, "value_2026": 18059875}, {"month": "Nov", "customers_2025": 177, "customers_2026": 223, "value_2025": 19886701, "value_2026": 15945388}, {"month": "Dec 1-21", "customers_2025": 187, "customers_2026": 187, "value_2025": 18140589, "value_2026": 14719262}], "segments": [{"segment": "Projects", "dec26_customers": 21, "dec26_value": 6576921, "dec25_customers": 13, "dec25_value": 815398, "nov26_customers": 21, "nov26_value": 4610334}, {"segment": "Engineers", "dec26_customers": 62, "dec26_value": 2967340, "dec25_customers": 49, "dec25_value": 1774874, "nov26_customers": 65, "nov26_value": 2512327}, {"segment": "Direct Trucks", "dec26_customers": 24, "dec26_value": 1992825, "dec25_customers": 27, "dec25_value": 3270991, "nov26_customers": 16, "nov26_value": 1488850}, {"segment": "Direct Building Owners", "dec26_customers": 46, "dec26_value": 1455617, "dec25_customers": 57, "dec25_value": 1904746, "nov26_customers": 48, "nov26_value": 1347772}, {"segment": "Manufacturer", "dec26_customers": 3, "dec26_value": 820505, "dec25_customers": 3, "dec25_value": 87905, "nov26_customers": 3, "nov26_value": 435524}, {"segment": "Contractors – Building", "dec26_customers": 28, "dec26_value": 793578, "dec25_customers": 36, "dec25_value": 1187369, "nov26_customers": 24, "nov26_value": 780656}, {"segment": "Resellers", "dec26_customers": 3, "dec26_value": 112476, "dec25_customers": 1, "dec25_value": 6190, "nov26_customers": 2, "nov26_value": 66012}, {"segment": "Contractors - Road and Railway", "dec26_customers": 0, "dec26_value": 0, "dec25_customers": 1, "dec25_value": 9093116, "nov26_customers": 0, "nov26_value": 0}], "retention": [{"slab": "Active (billed in last 30 days)", "accounts_21dec26": 230, "accounts_21nov26": 218}, {"slab": "To be dormant (31-60 days)", "accounts_21dec26": 87, "accounts_21nov26": 109}, {"slab": "Dormant (61-90 days)", "accounts_21dec26": 90, "accounts_21nov26": 79}, {"slab": "Inactive (90+ days)", "accounts_21dec26": 746, "accounts_21nov26": 693}], "retention_owner": [{"owner": "CLE 1 - Sowmiya", "active": 64, "to_be_dormant": 34, "dormant": 31, "inactive": 74, "total": 203}, {"owner": "CLE 3 - Rajalakshmi", "active": 57, "to_be_dormant": 33, "dormant": 28, "inactive": 88, "total": 206}, {"owner": "CLE 4 - Geetha SS", "active": 42, "to_be_dormant": 15, "dormant": 25, "inactive": 80, "total": 162}, {"owner": "Team Leader Kannan", "active": 21, "to_be_dormant": 4, "dormant": 1, "inactive": 11, "total": 37}, {"owner": "CLE 8 - Saranya Devi", "active": 14, "to_be_dormant": 0, "dormant": 0, "inactive": 285, "total": 299}, {"owner": "FST 1 - Muthu Ganeshan", "active": 9, "to_be_dormant": 0, "dormant": 4, "inactive": 0, "total": 13}, {"owner": "CLE 5  - Devi", "active": 8, "to_be_dormant": 0, "dormant": 0, "inactive": 0, "total": 8}, {"owner": "CLE 6 - Saranya", "active": 6, "to_be_dormant": 0, "dormant": 0, "inactive": 0, "total": 6}, {"owner": "FST 6 - Seenivasan L", "active": 4, "to_be_dormant": 1, "dormant": 1, "inactive": 6, "total": 12}, {"owner": "FST 7 - Madasamy", "active": 2, "to_be_dormant": 0, "dormant": 0, "inactive": 0, "total": 2}, {"owner": "Rajesh K", "active": 2, "to_be_dormant": 0, "dormant": 0, "inactive": 113, "total": 115}, {"owner": "Despatch Manager Raja", "active": 1, "to_be_dormant": 0, "dormant": 0, "inactive": 0, "total": 1}, {"owner": "CLE 7 - Sobika K G", "active": 0, "to_be_dormant": 0, "dormant": 0, "inactive": 89, "total": 89}], "reactivation": [{"slab_on_21nov": "Active (billed in last 30 days)", "accounts": 218, "billed_1_21_dec": 109, "pct_billed": 50.0}, {"slab_on_21nov": "To be dormant (31-60 days)", "accounts": 109, "billed_1_21_dec": 16, "pct_billed": 14.7}, {"slab_on_21nov": "Dormant (61-90 days)", "accounts": 79, "billed_1_21_dec": 5, "pct_billed": 6.3}, {"slab_on_21nov": "Inactive (90+ days)", "accounts": 693, "billed_1_21_dec": 11, "pct_billed": 1.6}], "cle": [{"owner": "Rajesh K", "assigned_accounts": 3548, "assigned_sites": 5103, "live_sites": 575, "billed_accounts": 2, "billed_sites": 2, "sale_value": 793600, "accounts_called": 60, "calls": 140, "connected_calls": 58, "pct_assigned_called": 1.7, "pct_assigned_billed": 0.1}, {"owner": "CLE 7 - Sobika K G", "assigned_accounts": 1325, "assigned_sites": 3458, "live_sites": 3, "billed_accounts": 0, "billed_sites": 0, "sale_value": 0, "accounts_called": 592, "calls": 888, "connected_calls": 340, "pct_assigned_called": 44.7, "pct_assigned_billed": 0.0}, {"owner": "CLE 8 - Saranya Devi", "assigned_accounts": 1163, "assigned_sites": 3403, "live_sites": 997, "billed_accounts": 13, "billed_sites": 13, "sale_value": 430430, "accounts_called": 1153, "calls": 1655, "connected_calls": 857, "pct_assigned_called": 99.1, "pct_assigned_billed": 1.1}, {"owner": "CLE 3 - Rajalakshmi", "assigned_accounts": 208, "assigned_sites": 848, "live_sites": 231, "billed_accounts": 40, "billed_sites": 56, "sale_value": 1696889, "accounts_called": 208, "calls": 949, "connected_calls": 450, "pct_assigned_called": 100.0, "pct_assigned_billed": 19.2}, {"owner": "CLE 1 - Sowmiya", "assigned_accounts": 204, "assigned_sites": 766, "live_sites": 235, "billed_accounts": 49, "billed_sites": 54, "sale_value": 1594418, "accounts_called": 204, "calls": 1084, "connected_calls": 591, "pct_assigned_called": 100.0, "pct_assigned_billed": 24.0}, {"owner": "CLE 4 - Geetha SS", "assigned_accounts": 175, "assigned_sites": 513, "live_sites": 104, "billed_accounts": 34, "billed_sites": 38, "sale_value": 2267136, "accounts_called": 174, "calls": 526, "connected_calls": 342, "pct_assigned_called": 99.4, "pct_assigned_billed": 19.4}, {"owner": "Team Leader Kannan", "assigned_accounts": 54, "assigned_sites": 158, "live_sites": 46, "billed_accounts": 20, "billed_sites": 27, "sale_value": 4488978, "accounts_called": 24, "calls": 90, "connected_calls": 45, "pct_assigned_called": 44.4, "pct_assigned_billed": 37.0}, {"owner": "FST 6 - Seenivasan L", "assigned_accounts": 26, "assigned_sites": 128, "live_sites": 41, "billed_accounts": 4, "billed_sites": 10, "sale_value": 2404658, "accounts_called": 20, "calls": 46, "connected_calls": 19, "pct_assigned_called": 76.9, "pct_assigned_billed": 15.4}, {"owner": "FST 1 - Muthu Ganeshan", "assigned_accounts": 13, "assigned_sites": 14, "live_sites": 13, "billed_accounts": 8, "billed_sites": 8, "sale_value": 217984, "accounts_called": 8, "calls": 35, "connected_calls": 8, "pct_assigned_called": 61.5, "pct_assigned_billed": 61.5}, {"owner": "CLE 5  - Devi", "assigned_accounts": 11, "assigned_sites": 12, "live_sites": 11, "billed_accounts": 8, "billed_sites": 8, "sale_value": 329019, "accounts_called": 11, "calls": 151, "connected_calls": 99, "pct_assigned_called": 100.0, "pct_assigned_billed": 72.7}, {"owner": "CLE 6 - Saranya", "assigned_accounts": 6, "assigned_sites": 8, "live_sites": 7, "billed_accounts": 6, "billed_sites": 6, "sale_value": 369932, "accounts_called": 6, "calls": 88, "connected_calls": 73, "pct_assigned_called": 100.0, "pct_assigned_billed": 100.0}, {"owner": "FST 7 - Madasamy", "assigned_accounts": 2, "assigned_sites": 3, "live_sites": 2, "billed_accounts": 2, "billed_sites": 2, "sale_value": 83171, "accounts_called": 2, "calls": 6, "connected_calls": 3, "pct_assigned_called": 100.0, "pct_assigned_billed": 100.0}, {"owner": "BDM - Dinakaran Vijayan", "assigned_accounts": 1, "assigned_sites": 0, "live_sites": 0, "billed_accounts": 0, "billed_sites": 0, "sale_value": 0, "accounts_called": 0, "calls": 0, "connected_calls": 0, "pct_assigned_called": 0.0, "pct_assigned_billed": 0.0}, {"owner": "Despatch Manager Raja", "assigned_accounts": 1, "assigned_sites": 1, "live_sites": 0, "billed_accounts": 1, "billed_sites": 1, "sale_value": 43048, "accounts_called": 1, "calls": 3, "connected_calls": 2, "pct_assigned_called": 100.0, "pct_assigned_billed": 100.0}], "targets": [{"owner": "CLE 1 - Sowmiya", "target_accounts": 83.0, "dec_value_target": 4400000.0, "per_day_target": 162963.0, "till_date_target": 2933334.0}, {"owner": "CLE 3 - Rajalakshmi", "target_accounts": 82.0, "dec_value_target": 4700000.0, "per_day_target": 174074.0, "till_date_target": 3133332.0}, {"owner": "CLE 4 - Geetha SS", "target_accounts": 90.0, "dec_value_target": 6000000.0, "per_day_target": 222222.0, "till_date_target": 3999996.0}, {"owner": "CLE 5  - Devi", "target_accounts": 26.0, "dec_value_target": 1600000.0, "per_day_target": 59259.0, "till_date_target": 1066662.0}, {"owner": "CLE 6 - Saranya", "target_accounts": 26.0, "dec_value_target": 1600000.0, "per_day_target": 59259.0, "till_date_target": 1066662.0}, {"owner": "CLE 7 - Sobika K G", "target_accounts": null, "dec_value_target": null, "per_day_target": null, "till_date_target": null}, {"owner": "CLE 8 - Saranya Devi", "target_accounts": 35.0, "dec_value_target": 1600000.0, "per_day_target": 59259.0, "till_date_target": 1066662.0}, {"owner": "Despatch Manager Raja", "target_accounts": null, "dec_value_target": null, "per_day_target": null, "till_date_target": null}, {"owner": "FST 1 - Muthu Ganeshan", "target_accounts": 10.0, "dec_value_target": 500000.0, "per_day_target": 18519.0, "till_date_target": 333342.0}, {"owner": "Sales Coordinator", "target_accounts": 20.0, "dec_value_target": 2500000.0, "per_day_target": 92593.0, "till_date_target": 1666674.0}, {"owner": "FST 7 - Madasamy", "target_accounts": null, "dec_value_target": null, "per_day_target": null, "till_date_target": null}, {"owner": "Rajesh K", "target_accounts": null, "dec_value_target": null, "per_day_target": null, "till_date_target": null}, {"owner": "Team Leader Kannan", "target_accounts": 40.0, "dec_value_target": 11000000.0, "per_day_target": 407407.0, "till_date_target": 7333326.0}, {"owner": "Retail Outlet", "target_accounts": 18.0, "dec_value_target": 600000.0, "per_day_target": 22222.0, "till_date_target": 399996.0}, {"owner": "Concretia Infra", "target_accounts": null, "dec_value_target": 500000.0, "per_day_target": 18519.0, "till_date_target": 333342.0}], "leads_month": [{"month": "Jul-26", "leads_called": 2589, "calls": 4389, "connected_calls": 1928, "calls_per_lead": 1.7}, {"month": "Aug-26", "leads_called": 2549, "calls": 4440, "connected_calls": 2226, "calls_per_lead": 1.7}, {"month": "Sep-26", "leads_called": 2726, "calls": 4490, "connected_calls": 2132, "calls_per_lead": 1.6}, {"month": "Oct-26", "leads_called": 1487, "calls": 2448, "connected_calls": 1169, "calls_per_lead": 1.6}, {"month": "Nov-26", "leads_called": 1952, "calls": 3239, "connected_calls": 1568, "calls_per_lead": 1.7}, {"month": "Dec-26", "leads_called": 2025, "calls": 3221, "connected_calls": 1648, "calls_per_lead": 1.6}], "leads_owner": [{"owner": "CLE 5  - Devi", "leads_called": 1071, "calls": 1440, "connected_calls": 795, "leads_called_once": 807, "leads_called_3plus": 68, "calls_per_lead": 1.3}, {"owner": "CLE 6 - Saranya", "leads_called": 679, "calls": 1252, "connected_calls": 569, "leads_called_once": 334, "leads_called_3plus": 133, "calls_per_lead": 1.8}, {"owner": "CLE 4 - Geetha SS", "leads_called": 106, "calls": 140, "connected_calls": 73, "leads_called_once": 82, "leads_called_3plus": 7, "calls_per_lead": 1.3}, {"owner": "CLE 8 - Saranya Devi", "leads_called": 84, "calls": 149, "connected_calls": 81, "leads_called_once": 52, "leads_called_3plus": 16, "calls_per_lead": 1.8}, {"owner": "CLE 3 - Rajalakshmi", "leads_called": 46, "calls": 54, "connected_calls": 21, "leads_called_once": 38, "leads_called_3plus": 0, "calls_per_lead": 1.2}, {"owner": "CLE 7 - Sobika K G", "leads_called": 36, "calls": 47, "connected_calls": 42, "leads_called_once": 33, "leads_called_3plus": 1, "calls_per_lead": 1.3}, {"owner": "CLE 2 - Venu", "leads_called": 32, "calls": 36, "connected_calls": 15, "leads_called_once": 28, "leads_called_3plus": 0, "calls_per_lead": 1.1}, {"owner": "CLE 1 - Sowmiya", "leads_called": 10, "calls": 10, "connected_calls": 8, "leads_called_once": 10, "leads_called_3plus": 0, "calls_per_lead": 1.0}, {"owner": "Rajesh K", "leads_called": 6, "calls": 6, "connected_calls": 0, "leads_called_once": 6, "leads_called_3plus": 0, "calls_per_lead": 1.0}, {"owner": "FST 1 - Muthu Ganeshan", "leads_called": 4, "calls": 13, "connected_calls": 0, "leads_called_once": 3, "leads_called_3plus": 1, "calls_per_lead": 3.2}, {"owner": "FST 7 - Madasamy", "leads_called": 4, "calls": 7, "connected_calls": 0, "leads_called_once": 2, "leads_called_3plus": 1, "calls_per_lead": 1.8}], "leads_freq": [{"times_called": "1 call", "leads": 1283}, {"times_called": "2 calls", "leads": 458}, {"times_called": "3 calls", "leads": 139}, {"times_called": "4-5 calls", "leads": 91}, {"times_called": "6+ calls", "leads": 22}]};
+const $ = (id) => document.getElementById(id);
+const N = (v) => (v === null || v === undefined || v === '' || Number.isNaN(+v)) ? null : +v;
+const inr = (v) => N(v) === null ? '' : '₹' + Math.round(v).toLocaleString('en-IN');
+const num = (v) => N(v) === null ? '' : (Number.isInteger(+v) ? (+v).toLocaleString('en-IN') : (+v).toLocaleString('en-IN', {maximumFractionDigits: 1}));
+const lakh = (v) => (v / 1e5).toFixed(v >= 1e7 ? 0 : 1) + ' L';
+const pct = (v) => N(v) === null ? '' : v.toFixed(1) + '%';
+const chg = (a, b) => (N(a) === null || !N(b)) ? null : Math.round(1000 * (a - b) / b) / 10;
+const chgSpan = (v) => v === null ? '—' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '▲' : '▼'} ${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function tipFor(box) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } return t; }
+function showTip(box, ev, text) { const t = tipFor(box), r = box.getBoundingClientRect(); t.textContent = text; t.style.display = 'block'; t.style.left = Math.max(0, Math.min(ev.clientX - r.left + 10, r.width - t.offsetWidth - 4)) + 'px'; t.style.top = Math.max(0, ev.clientY - r.top - 34) + 'px'; }
+function niceMax(m) { if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))); for (const s of [1, 2, 2.5, 5, 10]) if (s * p >= m) return s * p; return 10 * p; }
+const COLORS = ['var(--c0)', 'var(--c1)'];
+function vbars(id, rows, xk, keys, labels, fmt, fadeLast) {
+  const box = $(id); box.innerHTML = ''; const W = Math.max(320, box.clientWidth || 600), H = 250, m = {t: 14, r: 6, b: 26, l: 48};
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'}, box);
+  const max = 4 * niceMax(Math.max(...rows.flatMap((r) => keys.map((k) => +r[k] || 0))) * 1.05 / 4);
+  const y = (v) => H - m.b - (H - m.t - m.b) * v / max;
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4; el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#e6e9ee'}, svg); el('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end'}, svg).textContent = fmt(v); }
+  const bw = (W - m.l - m.r) / rows.length, inner = bw * 0.8 / keys.length;
+  const every = Math.ceil(rows.length / Math.max(1, Math.floor((W - m.l) / 44)));
+  rows.forEach((r, i) => {
+    const x0 = m.l + i * bw + bw * 0.1;
+    keys.forEach((k, j) => { const v = +r[k] || 0; const rc = el('rect', {x: x0 + j * inner, y: y(v), width: Math.max(1, inner - 1), height: y(0) - y(v), rx: 2, fill: COLORS[j], opacity: fadeLast && i === rows.length - 1 ? 0.55 : 1}, svg);
+      rc.addEventListener('mousemove', (e) => showTip(box, e, `${r[xk]} · ` + keys.map((kk, jj) => `${labels[jj]}: ${fmt(+r[kk] || 0)}`).join(' · '))); rc.addEventListener('mouseleave', () => tipFor(box).style.display = 'none'); });
+    if (i % every === 0) el('text', {x: m.l + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle'}, svg).textContent = r[xk];
+  });
+  el('line', {x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: '#9aa3ae'}, svg);
+}
+function hbars(id, rows, lk, keys, labels, fmt) {
+  const box = $(id); box.innerHTML = ''; const W = Math.max(320, box.clientWidth || 600), bh = keys.length > 1 ? 11 : 20, gap = 9, rh = bh * keys.length + gap, H = rows.length * rh + 4;
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'}, box);
+  const probe = el('text', {}, svg); let lw = 0; rows.forEach((r) => { probe.textContent = r[lk]; lw = Math.max(lw, probe.getComputedTextLength()); }); probe.remove(); lw = Math.min(W * 0.42, lw + 10);
+  const max = Math.max(1, ...rows.flatMap((r) => keys.map((k) => +r[k] || 0))); const sc = (v) => (W - lw - 72) * v / max;
+  rows.forEach((r, i) => { const g = el('g', {transform: `translate(0,${i * rh})`}, svg);
+    el('text', {x: lw - 8, y: bh * keys.length / 2 + 4, 'text-anchor': 'end'}, g).textContent = r[lk];
+    keys.forEach((k, j) => { const v = +r[k] || 0; const rc = el('rect', {x: lw, y: j * bh, width: Math.max(1, sc(v)), height: bh - 1, rx: 2, fill: COLORS[j]}, g);
+      rc.addEventListener('mousemove', (e) => showTip(box, e, `${r[lk]} · ${labels[j]}: ${fmt(v)}`)); rc.addEventListener('mouseleave', () => tipFor(box).style.display = 'none');
+      el('text', {x: lw + sc(v) + 5, y: j * bh + bh / 2 + 4}, g).textContent = fmt(v); }); });
+}
+function table(id, cols, rows, total) {
+  const t = $(id); let h = '<thead><tr>' + cols.map((c) => `<th>${esc(c.h)}</th>`).join('') + '</tr></thead><tbody>';
+  const cell = (r, c) => { const v = typeof c.v === 'function' ? c.v(r) : r[c.k]; const s = c.f ? c.f(v) : esc(v ?? ''); return `<td class="${c.hi ? 'hi' : ''}">${s}</td>`; };
+  rows.forEach((r) => { h += '<tr>' + cols.map((c) => cell(r, c)).join('') + '</tr>'; });
+  if (total) h += '<tr class="total">' + cols.map((c) => cell(total, c)).join('') + '</tr>';
+  t.innerHTML = h + '</tbody>';
+}
+const K = Object.fromEntries(DATA.kpi.map((r) => [r.metric, r]));
+function tile(label, big, lines, isNew) { return `<div class="tile"><span class="muted">${label}${isNew ? '<span class="new">new</span>' : ''}</span><span class="big">${big}</span>${lines.map((l) => `<span class="chg">${l}</span>`).join('')}</div>`; }
+function render() {
+  // dashboard
+  $('kpi1').innerHTML = [['customers', 'Unique customers', num], ['sites', 'Unique sites', num], ['invoices', 'Invoices', num], ['sale_value', 'Sale value', inr]].map(([m, l, f]) => tile(l, f(K[m].dec26), [`${chgSpan(chg(K[m].dec26, K[m].dec25))} vs ${f(K[m].dec25)} in Dec-25`, `${chgSpan(chg(K[m].dec26, K[m].nov26))} vs ${f(K[m].nov26)} in Nov-26`])).join('');
+  $('kpi2').innerHTML = tile('Assigned accounts', num(K.assigned_accounts.dec26), ['All accounts with an owner in CRM'], true)
+    + tile('% of assigned accounts called', pct(+K.pct_called.dec26), [`${num(K.accounts_called.dec26)} accounts called · Nov-26: ${pct(+K.pct_called.nov26)}`], true)
+    + tile('Calls to assigned accounts', num(K.calls_to_accounts.dec26), [`Nov-26: ${num(K.calls_to_accounts.nov26)}`], true)
+    + tile('Times each called account was called', num(K.calls_per_called_account.dec26), [`Average · Nov-26: ${num(K.calls_per_called_account.nov26)}`], true);
+  vbars('ch-mcust', DATA.monthly, 'month', ['customers'], ['Customers'], (v) => Math.round(v).toLocaleString('en-IN'), true);
+  vbars('ch-mval', DATA.monthly, 'month', ['sale_value'], ['Sale value'], lakh, true);
+  hbars('ch-seg', DATA.segments, 'segment', ['dec26_value', 'dec25_value'], ['Dec-26', 'Dec-25'], lakh);
+  hbars('ch-ret', DATA.retention, 'slab', ['accounts_21dec26'], ['Accounts'], num);
+  // daily
+  vbars('ch-daily', DATA.daily, 'day', ['dec26_value', 'dec25_value'], ['Dec-26', 'Dec-25'], lakh);
+  let c26 = 0, c25 = 0; const drows = DATA.daily.map((r) => { c26 += +r.dec26_value; c25 += +r.dec25_value; return {...r, mtd26: c26, mtd25: c25}; });
+  table('t-daily', [{h: 'Day', k: 'day'}, {h: 'Customers Dec-26', k: 'dec26_customers', f: num, hi: 1}, {h: 'Customers Dec-25', k: 'dec25_customers', f: num}, {h: 'Customers Nov-26', k: 'nov26_customers', f: num},
+    {h: 'Invoices Dec-26', k: 'dec26_invoices', f: num, hi: 1}, {h: 'Invoices Dec-25', k: 'dec25_invoices', f: num}, {h: 'Sale value Dec-26', k: 'dec26_value', f: inr, hi: 1}, {h: 'Sale value Dec-25', k: 'dec25_value', f: inr}, {h: 'Sale value Nov-26', k: 'nov26_value', f: inr},
+    {h: 'MTD Dec-26', k: 'mtd26', f: inr}, {h: 'MTD Dec-25', k: 'mtd25', f: inr}, {h: 'MTD vs last year', v: (r) => chg(r.mtd26, r.mtd25), f: chgSpan}], drows);
+  // yoy
+  vbars('ch-yoy', DATA.yoy, 'month', ['value_2026', 'value_2025'], ['2026', '2025'], lakh);
+  table('t-yoy', [{h: 'Month', k: 'month'}, {h: 'Customers 2025', k: 'customers_2025', f: num}, {h: 'Customers 2026', k: 'customers_2026', f: num, hi: 1}, {h: 'Growth', v: (r) => chg(r.customers_2026, r.customers_2025), f: chgSpan},
+    {h: 'Sale value 2025', k: 'value_2025', f: inr}, {h: 'Sale value 2026', k: 'value_2026', f: inr, hi: 1}, {h: 'Growth', v: (r) => chg(r.value_2026, r.value_2025), f: chgSpan}], DATA.yoy);
+  // segments
+  const tot = DATA.segments.reduce((a, r) => a + (+r.dec26_value), 0); const sumk = (k) => DATA.segments.reduce((a, r) => a + (+r[k] || 0), 0);
+  const segTot = {segment: 'Total', dec26_customers: sumk('dec26_customers'), dec25_customers: sumk('dec25_customers'), nov26_customers: sumk('nov26_customers'), dec26_value: sumk('dec26_value'), dec25_value: sumk('dec25_value'), nov26_value: sumk('nov26_value')};
+  table('t-seg', [{h: 'Segment', k: 'segment'}, {h: 'Customers Dec-26', k: 'dec26_customers', f: num, hi: 1}, {h: 'Customers Dec-25', k: 'dec25_customers', f: num}, {h: 'Customers Nov-26', k: 'nov26_customers', f: num},
+    {h: 'Sale value Dec-26', k: 'dec26_value', f: inr, hi: 1}, {h: 'Share', v: (r) => tot ? 100 * r.dec26_value / tot : null, f: pct}, {h: 'Sale value Dec-25', k: 'dec25_value', f: inr}, {h: 'vs Dec-25', v: (r) => chg(r.dec26_value, r.dec25_value), f: chgSpan},
+    {h: 'Sale value Nov-26', k: 'nov26_value', f: inr}, {h: 'vs Nov-26', v: (r) => chg(r.dec26_value, r.nov26_value), f: chgSpan}], DATA.segments, segTot);
+  hbars('ch-segc', DATA.segments, 'segment', ['dec26_customers', 'dec25_customers'], ['Dec-26', 'Dec-25'], num);
+  // retention
+  $('kpi-ret').innerHTML = DATA.retention.map((r) => tile(esc(r.slab), num(r.accounts_21dec26), [`On 21 Nov: ${num(r.accounts_21nov26)}`])).join('');
+  table('t-react', [{h: 'Slab on 21 Nov 2026', k: 'slab_on_21nov'}, {h: 'Accounts', k: 'accounts', f: num}, {h: 'Billed 1–21 Dec', k: 'billed_1_21_dec', f: num}, {h: '% billed', k: 'pct_billed', f: (v) => pct(+v)}], DATA.reactivation);
+  const rs = (k) => DATA.retention_owner.reduce((a, r) => a + (+r[k]), 0);
+  table('t-retown', [{h: 'Account owner', k: 'owner'}, {h: 'Active (0–30 days)', k: 'active', f: num}, {h: 'To be dormant (31–60)', k: 'to_be_dormant', f: num}, {h: 'Dormant (61–90)', k: 'dormant', f: num}, {h: 'Inactive (90+)', k: 'inactive', f: num}, {h: 'Total', k: 'total', f: num}],
+    DATA.retention_owner, {owner: 'Total', active: rs('active'), to_be_dormant: rs('to_be_dormant'), dormant: rs('dormant'), inactive: rs('inactive'), total: rs('total')});
+  // cle
+  const names = [...new Set([...DATA.targets.map((t) => t.owner), ...DATA.cle.map((c) => c.owner)])];
+  const crow = names.map((o) => { const r = DATA.cle.find((c) => c.owner === o) || {}; const t = DATA.targets.find((x) => x.owner === o) || {};
+    return {owner: o, assigned_accounts: N(r.assigned_accounts), assigned_sites: N(r.assigned_sites), target_accounts: N(t.target_accounts), billed_accounts: N(r.billed_accounts) || 0, dec_value_target: N(t.dec_value_target), per_day_target: N(t.per_day_target), till_date_target: N(t.till_date_target), sale_value: N(r.sale_value) || 0, live_sites: N(r.live_sites), accounts_called: N(r.accounts_called), calls: N(r.calls)}; });
+  const cs = (k) => crow.reduce((a, r) => a + (r[k] || 0), 0);
+  const ctot = {owner: 'Total'}; ['assigned_accounts', 'assigned_sites', 'target_accounts', 'billed_accounts', 'dec_value_target', 'per_day_target', 'till_date_target', 'sale_value', 'live_sites', 'accounts_called', 'calls'].forEach((k) => ctot[k] = cs(k));
+  const ach = (a, b) => b ? 100 * a / b : null;
+  table('t-cle', [{h: 'Name', k: 'owner'}, {h: 'Assigned accounts', k: 'assigned_accounts', f: num, hi: 1}, {h: 'Assigned sites', k: 'assigned_sites', f: num, hi: 1}, {h: 'Target unique accounts', k: 'target_accounts', f: num, hi: 1},
+    {h: 'Unique accounts invoiced', k: 'billed_accounts', f: num}, {h: '% of account target', v: (r) => ach(r.billed_accounts, r.target_accounts), f: pct}, {h: 'Dec target', k: 'dec_value_target', f: inr, hi: 1}, {h: 'Per day target', k: 'per_day_target', f: inr},
+    {h: 'Till date target', k: 'till_date_target', f: inr}, {h: 'Till date achieved', k: 'sale_value', f: inr}, {h: 'Till date ach %', v: (r) => ach(r.sale_value, r.till_date_target), f: pct},
+    {h: 'Sites under construction', k: 'live_sites', f: num}, {h: 'Accounts called', k: 'accounts_called', f: num}, {h: '% assigned called', v: (r) => ach(r.accounts_called, r.assigned_accounts), f: pct}, {h: 'Calls', k: 'calls', f: num}], crow, ctot);
+  hbars('ch-cle', crow.filter((r) => r.target_accounts || r.billed_accounts >= 5), 'owner', ['billed_accounts', 'target_accounts'], ['Invoiced', 'Target'], num);
+  hbars('ch-clev', crow.filter((r) => r.till_date_target || r.sale_value >= 1e5), 'owner', ['sale_value', 'till_date_target'], ['Achieved', 'Till date target'], lakh);
+  // leads
+  const L = DATA.leads_month.find((r) => r.month === 'Dec-26');
+  $('kpi-leads').innerHTML = tile('Leads called, 1–22 Dec', num(L.leads_called), [], true) + tile('Times they were called', num(L.calls), [], true) + tile('Calls per lead', num(L.calls_per_lead), []) + tile('Connected calls', num(L.connected_calls), []);
+  vbars('ch-leadsm', DATA.leads_month, 'month', ['leads_called', 'calls'], ['Leads called', 'Calls'], (v) => Math.round(v).toLocaleString('en-IN'));
+  hbars('ch-leadsf', DATA.leads_freq, 'times_called', ['leads'], ['Leads'], num);
+  const ls = (k) => DATA.leads_owner.reduce((a, r) => a + (+r[k]), 0);
+  table('t-leads', [{h: 'Caller', k: 'owner'}, {h: 'Leads called', k: 'leads_called', f: num, hi: 1}, {h: 'Calls', k: 'calls', f: num, hi: 1}, {h: 'Calls per lead', v: (r) => r.calls / r.leads_called, f: num}, {h: 'Connected', k: 'connected_calls', f: num}, {h: 'Called once', k: 'leads_called_once', f: num}, {h: 'Called 3+ times', k: 'leads_called_3plus', f: num}],
+    DATA.leads_owner, {owner: 'Total of callers', leads_called: ls('leads_called'), calls: ls('calls'), connected_calls: ls('connected_calls'), leads_called_once: ls('leads_called_once'), leads_called_3plus: ls('leads_called_3plus')});
+}
+function openTab(name) {
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('section').forEach((s) => s.hidden = s.id !== name);
+  history.replaceState(null, '', '#' + name); render();
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+window.addEventListener('beforeprint', () => document.querySelectorAll('section').forEach((s) => s.hidden = false));
+const start = location.hash.slice(1); openTab(document.getElementById(start) && document.querySelector(`.tab[data-tab="${start}"]`) ? start : 'dashboard');
+</script>
+</body>
+</html>
